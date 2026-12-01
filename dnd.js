@@ -264,19 +264,24 @@
       slotsEl.addEventListener('click', () => handleZoneClick(zone.id));
 
       // Populate placed items inside this zone
-      if (placedInThisZone.length === 0) {
+      placedInThisZone.forEach(itemId => {
+        const itemObj = q.source_items.find(it => it.id === itemId);
+        if (itemObj) {
+          const placedEl = createDraggableItemElement(itemObj, true, zone.id);
+          slotsEl.appendChild(placedEl);
+        }
+      });
+
+      // Always render remaining empty slots so multi-item zones clearly show all drop spaces
+      const remainingSlots = Math.max(0, requiredCount - placedInThisZone.length);
+      for (let i = 0; i < remainingSlots; i++) {
+        const slotIndex = placedInThisZone.length + i + 1;
         const placeholder = document.createElement('div');
-        placeholder.className = 'slot-placeholder';
-        placeholder.textContent = `Kéo thả hoặc chạm để đặt ${requiredCount} mục vào đây...`;
+        placeholder.className = requiredCount > 1 ? 'slot-placeholder multi-slot' : 'slot-placeholder';
+        placeholder.textContent = requiredCount > 1
+          ? `Ô trống ${slotIndex}/${requiredCount} — Kéo thả hoặc chạm để đặt vào đây...`
+          : `Kéo thả hoặc chạm để đặt 1 mục vào đây...`;
         slotsEl.appendChild(placeholder);
-      } else {
-        placedInThisZone.forEach(itemId => {
-          const itemObj = q.source_items.find(it => it.id === itemId);
-          if (itemObj) {
-            const placedEl = createDraggableItemElement(itemObj, true, zone.id);
-            slotsEl.appendChild(placedEl);
-          }
-        });
       }
 
       zoneEl.appendChild(slotsEl);
